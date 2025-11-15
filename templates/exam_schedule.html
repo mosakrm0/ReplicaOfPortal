@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}جدول الامتحانات - جامعة البلقاء التطبيقية{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Midterm Exams -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">جدول الامتحانات النصفية</h2>
+        <div id="midterm-exams" class="overflow-x-auto">
+            <div class="animate-pulse space-y-2">
+                <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-full"></div>
+                <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-3/4"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Final Exams -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">جدول الامتحانات النهائية</h2>
+        <div id="final-exams" class="overflow-x-auto">
+            <div class="animate-pulse space-y-2">
+                <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-full"></div>
+                <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-3/4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadExams() {
+    try {
+        const response = await fetch('/api/exams/my_exams/', {credentials: 'include'});
+        const exams = await response.json();
+        
+        const midtermExams = exams.filter(e => e.exam_type === 'midterm');
+        const finalExams = exams.filter(e => e.exam_type === 'final');
+        
+        renderExamTable(midtermExams, 'midterm-exams');
+        renderExamTable(finalExams, 'final-exams');
+    } catch (error) {
+        console.error('Error loading exams:', error);
+        document.getElementById('midterm-exams').innerHTML = 
+            '<p class="text-red-500 dark:text-red-400 text-center py-8">فشل تحميل الامتحانات</p>';
+        document.getElementById('final-exams').innerHTML = 
+            '<p class="text-red-500 dark:text-red-400 text-center py-8">فشل تحميل الامتحانات</p>';
+    }
+}
+
+function renderExamTable(exams, containerId) {
+    if (exams.length === 0) {
+        document.getElementById(containerId).innerHTML = 
+            '<p class="text-gray-500 dark:text-gray-400 text-center py-8">لا توجد امتحانات مجدولة</p>';
+        return;
+    }
+    
+    let tableHTML = '<table class="w-full border-collapse" dir="rtl">';
+    tableHTML += '<thead><tr class="bg-primary text-white">';
+    tableHTML += '<th class="border border-gray-300 p-3">رمز المادة</th>';
+    tableHTML += '<th class="border border-gray-300 p-3">اسم المادة</th>';
+    tableHTML += '<th class="border border-gray-300 p-3">التاريخ</th>';
+    tableHTML += '<th class="border border-gray-300 p-3">الوقت</th>';
+    tableHTML += '<th class="border border-gray-300 p-3">القاعة</th>';
+    tableHTML += '</tr></thead><tbody>';
+    
+    exams.forEach(exam => {
+        const examDate = new Date(exam.exam_date);
+        const formattedDate = examDate.toLocaleDateString('ar-JO', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        
+        tableHTML += `<tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+            <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white font-bold">${exam.course.course_code}</td>
+            <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${exam.course.course_name}</td>
+            <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${formattedDate}</td>
+            <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white text-center">${exam.exam_time}</td>
+            <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white text-center">${exam.hall || 'غير محدد'}</td>
+        </tr>`;
+    });
+    
+    tableHTML += '</tbody></table>';
+    document.getElementById(containerId).innerHTML = tableHTML;
+}
+
+document.addEventListener('DOMContentLoaded', loadExams);
+</script>
+{% endblock %}

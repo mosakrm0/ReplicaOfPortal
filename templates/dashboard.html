@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}لوحة التحكم - جامعة البلقاء التطبيقية{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Student Info Card -->
+    <div class="bg-secondary rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
+                </svg>
+                معلومات الطالب
+            </h2>
+        </div>
+        
+        <div id="student-info" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Loading skeleton -->
+            <div class="animate-pulse space-y-2">
+                <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+                <div class="h-4 bg-gray-300 rounded w-1/2"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Current Fees Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-bold text-gray-700 dark:text-white mb-4">الرسوم الحالية</h3>
+            <div id="current-fees" class="text-center">
+                <div class="text-4xl font-bold text-primary" id="fees-amount">--</div>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">دينار</p>
+                <a href="/fees/" class="mt-4 inline-block text-primary hover:underline">عرض التفاصيل →</a>
+            </div>
+        </div>
+        
+        <!-- Schedule Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-bold text-gray-700 dark:text-white mb-4">الجدول الدراسي</h3>
+            <div class="text-center">
+                <svg class="w-16 h-16 mx-auto text-primary" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path>
+                </svg>
+                <a href="/schedule/" class="mt-4 inline-block text-primary hover:underline">عرض الجدول →</a>
+            </div>
+        </div>
+        
+        <!-- GPA Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-bold text-gray-700 dark:text-white mb-4">المعدل التراكمي</h3>
+            <div class="text-center">
+                <div class="text-4xl font-bold text-primary" id="gpa-value">--</div>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">من 4.00</p>
+                <a href="/gpa-calculator/" class="mt-4 inline-block text-primary hover:underline">حاسبة المعدل →</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Announcements -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"></path>
+                </svg>
+                الإعلانات
+            </h2>
+            <a href="/announcements/" class="text-primary hover:underline">عرض الكل →</a>
+        </div>
+        
+        <div id="announcements-list" class="space-y-4">
+            <!-- Loading skeleton -->
+            <div class="animate-pulse space-y-2">
+                <div class="h-4 bg-gray-300 rounded w-full"></div>
+                <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// API Base URL
+const API_URL = '/api';
+
+// Get CSRF Token
+function getCSRFToken() {
+    return document.cookie.split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
+}
+
+// Fetch with authentication
+async function fetchAPI(url, options = {}) {
+    const headers = {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCSRFToken(),
+        ...options.headers
+    };
+    
+    const response = await fetch(url, {
+        ...options,
+        headers,
+        credentials: 'include'
+    });
+    
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    return await response.json();
+}
+
+// Load Student Info
+async function loadStudentInfo() {
+    try {
+        const data = await fetchAPI(`${API_URL}/users/me/`);
+        
+        const studentInfoHTML = `
+            <div class="space-y-2">
+                <p class="text-gray-800 dark:text-white"><span class="font-bold">الاسم:</span> ${data.name}</p>
+                <p class="text-gray-800 dark:text-white"><span class="font-bold">رقم الطالب:</span> ${data.student_id}</p>
+                <p class="text-gray-800 dark:text-white"><span class="font-bold">الكلية:</span> ${data.faculty}</p>
+            </div>
+            <div class="space-y-2">
+                <p class="text-gray-800 dark:text-white"><span class="font-bold">البريد الإلكتروني:</span> ${data.email || 'غير متوفر'}</p>
+                <p class="text-gray-800 dark:text-white"><span class="font-bold">الفصل الدراسي:</span> ${data.semester}</p>
+                <p class="text-gray-800 dark:text-white"><span class="font-bold">الحالة الأكاديمية:</span> ${data.academic_status}</p>
+            </div>
+        `;
+        
+        document.getElementById('student-info').innerHTML = studentInfoHTML;
+        document.getElementById('gpa-value').textContent = data.cumulative_gpa;
+    } catch (error) {
+        console.error('Error loading student info:', error);
+        document.getElementById('student-info').innerHTML = '<p class="text-red-500">فشل تحميل البيانات</p>';
+    }
+}
+
+// Load Fees
+async function loadFees() {
+    try {
+        const data = await fetchAPI(`${API_URL}/fees/`);
+        const pendingFees = data.results || data;
+        const totalAmount = pendingFees
+            .filter(fee => fee.status === 'pending')
+            .reduce((sum, fee) => sum + parseFloat(fee.amount), 0);
+        
+        document.getElementById('fees-amount').textContent = totalAmount.toFixed(2);
+    } catch (error) {
+        console.error('Error loading fees:', error);
+        document.getElementById('fees-amount').textContent = '0.00';
+    }
+}
+
+// Load Announcements
+async function loadAnnouncements() {
+    try {
+        const data = await fetchAPI(`${API_URL}/announcements/?page_size=3`);
+        const announcements = data.results || data;
+        
+        if (announcements.length === 0) {
+            document.getElementById('announcements-list').innerHTML = '<p class="text-gray-500 dark:text-gray-400">لا توجد إعلانات حالياً</p>';
+            return;
+        }
+        
+        const announcementsHTML = announcements.map(announcement => {
+            return `
+                <div class="border-r-4 border-primary bg-secondary/30 dark:bg-gray-700 p-4 rounded-lg">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-800 dark:text-white mb-2">${announcement.title}</h3>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">${announcement.content}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">${new Date(announcement.created_at).toLocaleDateString('ar')}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        document.getElementById('announcements-list').innerHTML = announcementsHTML;
+    } catch (error) {
+        console.error('Error loading announcements:', error);
+        document.getElementById('announcements-list').innerHTML = '<p class="text-red-500">فشل تحميل الإعلانات</p>';
+    }
+}
+
+// Initialize Dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    loadStudentInfo();
+    loadFees();
+    loadAnnouncements();
+});
+</script>
+{% endblock %}

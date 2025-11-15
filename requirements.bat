@@ -1,0 +1,1 @@
+pip3 install Django djangorestframework django-cors-headers Pillow python-dotenv django-cors-headers

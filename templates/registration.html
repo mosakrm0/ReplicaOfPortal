@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}تسجيل المواد - جامعة البلقاء التطبيقية{% endblock %}
+
+{% block content %}
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+    <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">المواد المسجلة</h2>
+    
+    <!-- Summary Card -->
+    <div class="bg-secondary/30 dark:bg-gray-700 p-4 rounded-lg mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <h3 class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">عدد المواد المسجلة</h3>
+                <p class="text-2xl font-bold text-primary" id="course-count">0</p>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">مجموع الساعات</h3>
+                <p class="text-2xl font-bold text-primary" id="total-hours">0</p>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">الفصل الدراسي</h3>
+                <p class="text-2xl font-bold text-primary" id="current-semester">-</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="registration-container" class="overflow-x-auto">
+        <div class="animate-pulse space-y-2">
+            <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-full"></div>
+            <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-3/4"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadRegistrations() {
+    try {
+        const response = await fetch('/api/registrations/', {credentials: 'include'});
+        const registrations = await response.json();
+        const data = registrations.results || registrations;
+        
+        if (data.length === 0) {
+            document.getElementById('registration-container').innerHTML = 
+                '<p class="text-gray-500 dark:text-gray-400 text-center py-8">لا توجد مواد مسجلة</p>';
+            document.getElementById('course-count').textContent = '0';
+            document.getElementById('total-hours').textContent = '0';
+            return;
+        }
+        
+        // Calculate summary
+        const courseCount = data.length;
+        const totalHours = data.reduce((sum, reg) => sum + (reg.course.credit_hours || 0), 0);
+        const semester = data[0]?.semester || '-';
+        
+        document.getElementById('course-count').textContent = courseCount;
+        document.getElementById('total-hours').textContent = totalHours;
+        document.getElementById('current-semester').textContent = semester;
+        
+        // Render table
+        let tableHTML = '<table class="w-full border-collapse" dir="rtl">';
+        tableHTML += '<thead><tr class="bg-primary text-white">';
+        tableHTML += '<th class="border border-gray-300 p-3">رمز المادة</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">اسم المادة</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">الساعات المعتمدة</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">الفصل الدراسي</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">تاريخ التسجيل</th>';
+        tableHTML += '</tr></thead><tbody>';
+        
+        data.forEach(reg => {
+            const regDate = new Date(reg.registration_date).toLocaleDateString('ar-JO');
+            
+            tableHTML += `<tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white font-bold">${reg.course.course_code}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${reg.course.course_name}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white text-center">${reg.course.credit_hours}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${reg.semester}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white text-center">${regDate}</td>
+            </tr>`;
+        });
+        
+        tableHTML += '</tbody></table>';
+        document.getElementById('registration-container').innerHTML = tableHTML;
+    } catch (error) {
+        console.error('Error loading registrations:', error);
+        document.getElementById('registration-container').innerHTML = 
+            '<p class="text-red-500 dark:text-red-400 text-center py-8">فشل تحميل بيانات التسجيل</p>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadRegistrations);
+</script>
+{% endblock %}

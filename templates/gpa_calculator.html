@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}حاسبة المعدل - جامعة البلقاء التطبيقية{% endblock %}
+
+{% block content %}
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+    <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">حاسبة المعدل التراكمي</h2>
+    
+    <div class="mb-6">
+        <button onclick="addCourse()" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors font-bold">
+            ➕ إضافة مادة
+        </button>
+    </div>
+    
+    <div id="courses-list" class="space-y-4 mb-6"></div>
+    
+    <!-- GPA Results -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-[#f7e298] dark:bg-gray-700 p-6 rounded-lg shadow-md">
+            <h3 class="font-bold text-gray-800 dark:text-white mb-2 text-lg">معدل الفصل</h3>
+            <p class="text-4xl font-bold text-primary dark:text-white" id="semester-gpa">0.00</p>
+        </div>
+        <div class="bg-[#f7e298] dark:bg-gray-700 p-6 rounded-lg shadow-md">
+            <h3 class="font-bold text-gray-800 dark:text-white mb-2 text-lg">الساعات المقطوعة</h3>
+            <p class="text-4xl font-bold text-primary dark:text-white" id="total-hours">0</p>
+        </div>
+        <div class="bg-[#f7e298] dark:bg-gray-700 p-6 rounded-lg shadow-md">
+            <h3 class="font-bold text-gray-800 dark:text-white mb-2 text-lg">المعدل التراكمي الحالي</h3>
+            <p class="text-4xl font-bold text-primary dark:text-white" id="current-gpa">0.00</p>
+        </div>
+        <div class="bg-[#f7e298] dark:bg-gray-700 p-6 rounded-lg shadow-md">
+            <h3 class="font-bold text-gray-800 dark:text-white mb-2 text-lg">المعدل التراكمي المتوقع</h3>
+            <p class="text-4xl font-bold text-primary dark:text-white" id="projected-gpa">0.00</p>
+        </div>
+    </div>
+    
+    <!-- Grade Reference Table -->
+    <div class="bg-secondary/30 dark:bg-gray-700 p-6 rounded-lg">
+        <h3 class="font-bold text-gray-800 dark:text-white mb-4 text-lg">جدول الدرجات</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+            <div class="flex justify-between"><span class="dark:text-white">A = 4.0</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">A- = 3.75</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">B+ = 3.50</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">B = 3.25</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">B- = 3.00</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">C+ = 2.75</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">C = 2.5</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">C- = 2.00</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">D+ = 1.75</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">D = 1.25</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">D- = 1.0</span></div>
+            <div class="flex justify-between"><span class="dark:text-white">F = 0.5</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const gradePoints = {
+    'A': 4.0, 'A-': 3.75, 'B+': 3.50, 'B': 3.25, 'B-': 3.00,
+    'C+': 2.75, 'C': 2.5, 'C-': 2.00, 'D+': 1.75, 'D': 1.25, 'D-': 1.0, 'F': 0.5
+};
+
+let courses = [];
+let currentGPA = 0;
+let currentCreditHours = 0;
+
+function addCourse() {
+    const id = Date.now();
+    courses.push({id, hours: 3, grade: 'A'});
+    renderCourses();
+}
+
+function removeCourse(id) {
+    courses = courses.filter(c => c.id !== id);
+    renderCourses();
+}
+
+function renderCourses() {
+    if (courses.length === 0) {
+        document.getElementById('courses-list').innerHTML = 
+            '<p class="text-gray-500 dark:text-gray-400 text-center py-4">لا توجد مواد. اضغط "إضافة مادة" للبدء</p>';
+        calculateGPA();
+        return;
+    }
+    
+    const html = courses.map((course, index) => `
+        <div class="flex gap-4 items-center bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+            <span class="text-gray-700 dark:text-gray-300 font-bold">${index + 1}.</span>
+            <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">الساعات المعتمدة</label>
+                    <input type="number" value="${course.hours}" min="1" max="6" 
+                        onchange="updateCourse(${course.id}, 'hours', this.value)"
+                        class="w-full px-3 py-2 border rounded-lg dark:bg-gray-600 dark:text-white dark:border-gray-500 focus:ring-2 focus:ring-primary">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">الدرجة المتوقعة</label>
+                    <select onchange="updateCourse(${course.id}, 'grade', this.value)"
+                        class="w-full px-3 py-2 border rounded-lg dark:bg-gray-600 dark:text-white dark:border-gray-500 focus:ring-2 focus:ring-primary">
+                        ${Object.keys(gradePoints).map(g => 
+                            `<option value="${g}" ${course.grade === g ? 'selected' : ''}>${g} (${gradePoints[g]})</option>`
+                        ).join('')}
+                    </select>
+                </div>
+            </div>
+            <button onclick="removeCourse(${course.id})" 
+                class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-bold">
+                🗑️ حذف
+            </button>
+        </div>
+    `).join('');
+    
+    document.getElementById('courses-list').innerHTML = html;
+    calculateGPA();
+}
+
+function updateCourse(id, field, value) {
+    const course = courses.find(c => c.id === id);
+    if (course) {
+        course[field] = field === 'hours' ? parseInt(value) : value;
+        calculateGPA();
+    }
+}
+
+function calculateGPA() {
+    // Semester GPA
+    if (courses.length === 0) {
+        document.getElementById('semester-gpa').textContent = '0.00';
+        document.getElementById('projected-gpa').textContent = currentGPA.toFixed(2);
+        return;
+    }
+    
+    const totalPoints = courses.reduce((sum, c) => sum + (gradePoints[c.grade] * c.hours), 0);
+    const totalHours = courses.reduce((sum, c) => sum + c.hours, 0);
+    const semesterGPA = totalPoints / totalHours;
+    
+    document.getElementById('semester-gpa').textContent = semesterGPA.toFixed(2);
+    document.getElementById('total-hours').textContent = totalHours;
+    
+    // Projected cumulative GPA
+    if (currentCreditHours > 0) {
+        const currentPoints = currentGPA * currentCreditHours;
+        const newPoints = totalPoints;
+        const projectedGPA = (currentPoints + newPoints) / (currentCreditHours + totalHours);
+        document.getElementById('projected-gpa').textContent = projectedGPA.toFixed(2);
+    } else {
+        document.getElementById('projected-gpa').textContent = semesterGPA.toFixed(2);
+    }
+}
+
+// Load current GPA from user data
+async function loadCurrentGPA() {
+    try {
+        const response = await fetch('/api/users/me/', {credentials: 'include'});
+        const user = await response.json();
+        currentGPA = parseFloat(user.cumulative_gpa) || 0;
+        currentCreditHours = parseInt(user.credit_hours) || 0;
+        document.getElementById('current-gpa').textContent = currentGPA.toFixed(2);
+        document.getElementById('projected-gpa').textContent = currentGPA.toFixed(2);
+    } catch (error) {
+        console.error('Error loading current GPA:', error);
+        document.getElementById('current-gpa').textContent = '0.00';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadCurrentGPA();
+    renderCourses();
+});
+</script>
+{% endblock %}

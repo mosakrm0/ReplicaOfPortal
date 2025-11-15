@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - جامعة البلقاء التطبيقية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#28ab57',
+                        secondary: '#f7e298',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-secondary via-white to-secondary min-h-screen flex items-center justify-center p-4">
+    
+    <div class="w-full max-w-5xl">
+        <!-- Header with Logo -->
+        <div class="bg-white rounded-t-2xl shadow-lg p-6 flex items-center justify-between border-b-4 border-primary">
+            <div class="flex items-center gap-4">
+                <img src="/static/images/logo-white-bg.jpg" alt="شعار الجامعة" class="h-20 w-20 rounded-lg object-contain bg-white p-1 shadow-md">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">جامعة البلقاء التطبيقية</h1>
+                    <p class="text-lg text-primary font-bold">Al-Balqa Applied University</p>
+                </div>
+            </div>
+            <img src="/static/images/logo-white-bg.jpg" alt="شعار الجامعة" class="h-24 w-24 rounded-full object-contain bg-primary/10 p-2 shadow-lg">
+        </div>
+        
+        <!-- Main Content -->
+        <div class="bg-white rounded-b-2xl shadow-lg p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Login Form -->
+                <div class="border-2 border-primary rounded-xl p-6 bg-secondary/20">
+                    <h2 class="text-2xl font-bold text-primary mb-2 text-center">دخول الطلاب</h2>
+                    <p class="text-center text-gray-700 font-bold mb-6">كلية الهندسة التكنولوجية</p>
+                    
+                    <form method="POST" action="/login/" class="space-y-4">
+                        {% csrf_token %}
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2 text-right">رقم الطالب :</label>
+                            <input 
+                                type="text" 
+                                name="username" 
+                                value="32315334005"
+                                class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-right"
+                                placeholder="أدخل رقمك الجامعي"
+                                required
+                            >
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2 text-right">كلمة المرور :</label>
+                            <input 
+                                type="password" 
+                                name="password"
+                                class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-right"
+                                placeholder="أدخل كلمة المرور"
+                                required
+                            >
+                        </div>
+                        
+                        <button 
+                            type="submit"
+                            class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-lg transition-all transform hover:scale-105 shadow-lg"
+                        >
+                            دخول
+                        </button>
+                    </form>
+                    
+                    <div class="mt-6 space-y-2 text-sm">
+                        <a href="#" class="block text-primary hover:text-primary/80 text-center font-bold">
+                            الدخول إلى بوابة البلقاء اضغط هنا
+                        </a>
+                        <a href="#" class="block text-primary hover:text-primary/80 text-center font-bold">
+                            هل نسيت كلمة المرور اضغط هنا
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Information Panel -->
+                <div class="border-2 border-primary rounded-xl p-6 bg-secondary/20">
+                    <h2 class="text-2xl font-bold text-primary mb-6 text-center">نظام التسجيل الإلكتروني</h2>
+                    <p class="text-center text-gray-700 font-bold mb-6">كلية الهندسة التكنولوجية الجامعية</p>
+                    
+                    <div class="bg-white rounded-lg p-6 shadow-md space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="text-primary text-2xl">🔐</span>
+                            <div>
+                                <h3 class="font-bold text-gray-800 mb-1">الاستخدامات الخاصة</h3>
+                                <p class="text-sm text-gray-600">بهيئة الاعتماد اضغط مستوى رضى الطلبة على الرابط:</p>
+                                <a href="#" class="text-primary text-sm hover:underline block mt-1">رابط نظام التقييم</a>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3">
+                            <span class="text-primary text-2xl">📖</span>
+                            <div>
+                                <h3 class="font-bold text-gray-800 mb-1">للتحويل إلى موقع التعليم المدمج</h3>
+                                <a href="#" class="text-primary text-sm hover:underline">اضغط هنا للوصول إلى المنصة</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="mt-6 text-center text-sm text-gray-700 bg-white/80 rounded-lg p-4 shadow">
+            <p class="font-bold">جامعة البلقاء التطبيقية، جميع الحقوق محفوظة 2025 ©</p>
+            <p class="mt-1">Al-Salt, Jordan Tel: (+962-5) 3491111. Fax: (+962-5) 3491111 P.O.Box: Al-Salt 19117, Jordan</p>
+            <p class="mt-1">E-Mail: <a href="mailto:info@bau.edu.jo" class="text-primary hover:underline">info@bau.edu.jo</a> | <a href="http://www.bau.edu.jo" class="text-primary hover:underline">www.bau.edu.jo</a></p>
+        </div>
+    </div>
+    
+</body>
+</html>

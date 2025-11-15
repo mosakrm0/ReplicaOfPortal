@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}الجدول الدراسي - جامعة البلقاء التطبيقية{% endblock %}
+
+{% block content %}
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+    <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">الجدول الدراسي</h2>
+    
+    <div id="schedule-container" class="overflow-x-auto">
+        <div class="animate-pulse space-y-2">
+            <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-full"></div>
+            <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-3/4"></div>
+            <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-5/6"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadSchedule() {
+    try {
+        const response = await fetch('/api/schedules/my_schedule/', {
+            credentials: 'include'
+        });
+        const schedules = await response.json();
+        
+        if (schedules.length === 0) {
+            document.getElementById('schedule-container').innerHTML = 
+                '<p class="text-gray-500 dark:text-gray-400 text-center py-8">لا توجد مواد مسجلة</p>';
+            return;
+        }
+        
+        let tableHTML = '<table class="w-full border-collapse" dir="rtl">';
+        tableHTML += '<thead><tr class="bg-primary text-white">';
+        tableHTML += '<th class="border border-gray-300 p-3">اليوم</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">رمز المادة</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">اسم المادة</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">الوقت</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">القاعة</th>';
+        tableHTML += '<th class="border border-gray-300 p-3">المدرس</th>';
+        tableHTML += '</tr></thead><tbody>';
+        
+        schedules.forEach(schedule => {
+            tableHTML += `<tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${schedule.day_display}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white font-bold">${schedule.course.course_code}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${schedule.course.course_name}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${schedule.start_time} - ${schedule.end_time}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${schedule.room}</td>
+                <td class="border border-gray-300 dark:border-gray-600 p-3 dark:text-white">${schedule.instructor}</td>
+            </tr>`;
+        });
+        
+        tableHTML += '</tbody></table>';
+        document.getElementById('schedule-container').innerHTML = tableHTML;
+    } catch (error) {
+        console.error('Error loading schedule:', error);
+        document.getElementById('schedule-container').innerHTML = 
+            '<p class="text-red-500 dark:text-red-400 text-center py-8">فشل تحميل الجدول الدراسي</p>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadSchedule);
+</script>
+{% endblock %}
